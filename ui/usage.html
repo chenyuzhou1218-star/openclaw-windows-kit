@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 用量 · OpenClaw</title>
+<style>
+:root {
+  --bg: #f3f4f6; --card: #ffffff; --ink: #16181d; --ink2: #5b6170; --ink3: #8b909c; --line: rgba(17, 24, 39, .07);
+  --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 8px 24px rgba(17, 24, 39, .05);
+  --accent: #0067c0; --accent-soft: rgba(0, 103, 192, .09); --track: #eceef2; --grid: rgba(17, 24, 39, .06); --r: 16px;
+  --c1: #0067c0; --c2: #c25e00; --c3: #107c41; --c4: #8764b8; --c5: #038387; --c6: #c239b3; --c7: #8b909c;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15171b; --card: #1e2127; --ink: #eef0f4; --ink2: #a8aebb; --ink3: #7c8291; --line: rgba(255, 255, 255, .07);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25); --accent: #4cc2ff; --accent-soft: rgba(76, 194, 255, .12); --track: #2b2f37; --grid: rgba(255, 255, 255, .06);
+    --c1: #4cc2ff; --c2: #f5a04a; --c3: #6ccb8f; --c4: #b59cf0; --c5: #4fd1c5; --c6: #f08bd8; --c7: #7c8291; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 28px 16px 48px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, #1b8fe8, #0059b3); box-shadow: 0 6px 16px rgba(0, 103, 192, .28); flex: none; }
+.mark svg { width: 20px; height: 20px; }
+.brand b { display: block; font-size: 17px; } .brand span { color: var(--ink3); font-size: 12.5px; }
+.meta { margin-left: auto; text-align: right; color: var(--ink3); font-size: 12.5px; }
+.hero h1 { margin: 0 0 4px; font: 600 30px/1.2 "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif; letter-spacing: -.3px; }
+.hero p { margin: 0 0 20px; color: var(--ink2); font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0;
+  opacity: 0; transform: translateY(8px); animation: rise .5s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.card h2 { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+.kpi .v { font: 600 30px/1.1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.4px; }
+.kpi .v small { font-size: 14px; color: var(--ink3); font-weight: 500; margin-left: 3px; }
+.kpi .d { color: var(--ink3); font-size: 12.5px; margin-top: 6px; }
+.chart { position: relative; height: 230px; display: flex; align-items: flex-end; gap: 6px; padding: 0 0 26px 44px; }
+.chart .ax { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--grid); font-size: 11px; color: var(--ink3); }
+.chart .ax span { position: absolute; left: 0; top: -8px; width: 40px; text-align: right; }
+.col { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; position: relative; min-width: 0; }
+.col .seg { width: 100%; max-width: 38px; align-self: center; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.col .seg:last-of-type { border-radius: 5px 5px 0 0; }
+.col .lb { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--ink3); white-space: nowrap; }
+.col:hover .seg { filter: brightness(1.1); }
+.col .tip { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); font-size: 11.5px;
+  padding: 5px 9px; border-radius: 8px; white-space: nowrap; z-index: 2; pointer-events: none; }
+.col:hover .tip { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--ink2); }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
+.rows { display: flex; flex-direction: column; gap: 13px; }
+.top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.top b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.top b i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.top span { color: var(--ink3); white-space: nowrap; }
+.src { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.bar { height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1s cubic-bezier(.2, .8, .2, 1) .2s; }
+.split { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--track); margin: 4px 0 14px; }
+.split i { display: block; height: 100%; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13px; }
+.kv dt { color: var(--ink3); display: flex; align-items: center; gap: 7px; } .kv dt i { width: 9px; height: 9px; border-radius: 3px; }
+.kv dd { margin: 0; text-align: right; font-weight: 500; }
+.empty { color: var(--ink3); padding: 30px 0; text-align: center; }
+footer { margin-top: 24px; text-align: center; color: var(--ink3); font-size: 12px; }
+@media (max-width: 900px) { .s3 { grid-column: span 6; } .s4, .s5, .s7, .s8 { grid-column: span 12; } }
+@media (max-width: 560px) { body { padding-top: 18px; } .s3 { grid-column: span 6; } .kpi .v { font-size: 24px; } .kpi .d { font-size: 11.5px; } .grid { gap: 12px; } .col .lb.odd { display: none; } .chart .ax span { width: 34px; font-size: 10px; } .meta { display: none; } .hero h1 { font-size: 25px; } .chart { gap: 3px; padding-left: 38px; } .col .lb { font-size: 9.5px; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; opacity: 1; transform: none; } .seg, .bar i { transition: none; } }
+
+body.ready .card, body.ready .win, body.ready .item, body.ready article { opacity: 1 !important; transform: none !important; animation: none !important; }
+body.ready .seg { transform: none !important; transition: none !important; } body.ready .bar i, body.ready .ring .val { transition: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#fff"><rect x="1" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="1" y="10.8" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="10.8" width="8.2" height="8.2" rx="1.2"/></g></svg></div>
+    <div class="brand"><b>AI 用量</b><span>OpenClaw 技能 · windows-kit · 读本机 Claude Code 和 Codex 的日志</span></div>
+    <div class="meta" id="meta"></div>
+  </header>
+  <section class="hero"><h1 id="h1"></h1><p id="sub"></p></section>
+  <main class="grid" id="grid"></main>
+  <footer>只读你电脑上的日志文件，不联网、不上传 · token 数来自日志，费用以各家账单为准</footer>
+</div>
+<script id="kit-data" type="application/json">__WINDOWS_KIT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var data;
+  try { data = JSON.parse(document.getElementById("kit-data").textContent); } catch (e) { data = null; }
+  if (!data) data = sample();
+  var u = data.usage || {}, tot = u.total || {}, days = u.by_day || [], models = u.by_model || [];
+  var PAL = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)"];
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  function fmt(n) {
+    n = Number(n) || 0;
+    if (n >= 1e8) return [(n / 1e8).toFixed(n >= 1e9 ? 1 : 2), "亿"];
+    if (n >= 1e4) return [(n / 1e4).toFixed(n >= 1e6 ? 0 : 1), "万"];
+    return [String(n), ""];
+  }
+  function f(n) { var x = fmt(n); return x[0] + x[1]; }
+  // the six largest models get a colour each, the rest are "other"
+  var top = models.slice(0, 6).map(function (m) { return m.model; });
+  function colorOf(name) { var i = top.indexOf(name); return i < 0 ? "var(--c7)" : PAL[i]; }
+  function nice(m) { return m.replace(/^claude-/, "Claude ").replace(/^gpt-/, "GPT-").replace(/-(\d)-(\d)$/, " $1.$2").replace(/-(\d)$/, " $1"); }
+
+  document.getElementById("meta").textContent = "更新于 " + (data.generated || "");
+  document.getElementById("h1").textContent = "最近 " + (u.days || days.length) + " 天，用了 " + f(tot.total) + " token";
+  var srcs = [];
+  if (u.sources) { if (u.sources.claude) srcs.push("Claude Code"); if (u.sources.codex) srcs.push("Codex"); }
+  document.getElementById("sub").textContent = (srcs.length ? "来自 " + srcs.join(" 和 ") + " · " : "") + "共 " + (tot.calls || 0) + " 次模型回复" +
+    (tot.total ? "，其中 " + Math.round(100 * (tot.cache_read || 0) / tot.total) + "% 是缓存命中" : "");
+
+  var html = [], n = 0;
+  function card(cls, title, body) { html.push('<section class="card ' + cls + '" style="animation-delay:' + (n++ * 45) + 'ms">' + (title ? "<h2>" + esc(title) + "</h2>" : "") + body + "</section>"); }
+  function kpi(title, v, d) { var x = fmt(v); card("s3 kpi", title, '<div class="v">' + x[0] + "<small>" + x[1] + "</small></div><div class=\"d\">" + esc(d) + "</div>"); }
+  kpi("总 token", tot.total, "输入、缓存和输出加在一起");
+  kpi("输出", tot.output, "模型写出来的字");
+  kpi("新输入", (tot.input || 0) + (tot.cache_write || 0), "没走缓存的提示词");
+  kpi("缓存读取", tot.cache_read, "重复的上下文，便宜得多");
+
+  // by day, stacked by model
+  var max = 0;
+  days.forEach(function (d) { if (d.total > max) max = d.total; });
+  var steps = [0.5, 1], gridH = "";
+  steps.forEach(function (s) { gridH += '<div class="ax" style="bottom:calc(26px + ' + s * 100 + '% - ' + s * 26 + 'px)"><span>' + f(max * s) + "</span></div>"; });
+  var cols = days.map(function (d, di) {
+    var segs = "";
+    var parts = Object.keys(d.models || {}).map(function (k) { return [k, d.models[k]]; }).sort(function (a, b) { return top.indexOf(a[0]) - top.indexOf(b[0]); });
+    parts.forEach(function (p) { if (p[1] > 0) segs += '<i class="seg" style="height:' + (max ? 100 * p[1] / max : 0) + "%;background:" + colorOf(p[0]) + '"></i>'; });
+    var label = d.day.slice(5).replace("-", "/");
+    var odd = days.length > 8 && (days.length - 1 - di) % 2 === 1;   // on a phone, every other day keeps its label
+    return '<div class="col">' + segs + '<span class="lb' + (odd ? " odd" : "") + '">' + label + '</span><span class="tip">' + d.day + " · " + f(d.total) + " · 输出 " + f(d.output) + "</span></div>";
+  }).join("");
+  var legend = top.map(function (m) { return '<span><i style="background:' + colorOf(m) + '"></i>' + esc(nice(m)) + "</span>"; }).join("");
+  card("s8", "每天用了多少", max ? '<div class="chart">' + gridH + cols + '</div><div class="legend">' + legend + "</div>" : '<div class="empty">这几天没有用量记录</div>');
+
+  // where the tokens went
+  var t = tot.total || 1;
+  var split = [["缓存读取", tot.cache_read, "var(--c1)"], ["缓存写入", tot.cache_write, "var(--c4)"], ["新输入", tot.input, "var(--c3)"], ["输出", tot.output, "var(--c2)"]];
+  card("s4", "token 都花在哪", '<div class="split">' + split.map(function (s) { return '<i style="width:' + 100 * (s[1] || 0) / t + "%;background:" + s[2] + '"></i>'; }).join("") + "</div>" +
+    '<dl class="kv">' + split.map(function (s) { return '<dt><i style="background:' + s[2] + '"></i>' + s[0] + "</dt><dd>" + f(s[1]) + " · " + (100 * (s[1] || 0) / t).toFixed(1) + "%</dd>"; }).join("") + "</dl>");
+
+  var mMax = models.length ? models[0].total || 1 : 1;
+  card("s7", "按模型", models.length ? '<div class="rows">' + models.slice(0, 8).map(function (m) {
+    return '<div><div class="top"><b><i style="background:' + colorOf(m.model) + '"></i>' + esc(nice(m.model)) + ' <span class="src">' + (m.source === "codex" ? "Codex" : "Claude Code") + "</span></b><span>" +
+      f(m.total) + " · 输出 " + f(m.output) + " · " + m.calls + ' 次</span></div><div class="bar"><i style="background:' + colorOf(m.model) + '" data-w="' + 100 * m.total / mMax + '"></i></div></div>';
+  }).join("") + "</div>" : '<div class="empty">没有找到日志</div>');
+
+  var projects = u.top_projects || [], pMax = projects.length ? projects[0].total || 1 : 1;
+  function proj(p) { if (p === "codex") return "Codex 会话"; var s = p.replace(/^([A-Za-z])--/, "$1:\\").split("-").filter(Boolean); return s.slice(-2).join("-") || p; }
+  card("s5", "用得最多的项目", projects.length ? '<div class="rows">' + projects.slice(0, 6).map(function (p) {
+    return '<div><div class="top"><b title="' + esc(p.project) + '">' + esc(proj(p.project)) + "</b><span>" + f(p.total) + '</span></div><div class="bar"><i style="background:var(--accent)" data-w="' + 100 * p.total / pMax + '"></i></div></div>';
+  }).join("") + "</div>" : '<div class="empty">没有项目记录</div>');
+
+  document.getElementById("grid").innerHTML = html.join("");
+  var done = false;
+  function grow() {
+    if (done) return; done = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".seg"), function (el) { el.style.transform = "scaleY(1)"; });
+    Array.prototype.forEach.call(document.querySelectorAll(".bar i"), function (el) { el.style.width = el.getAttribute("data-w") + "%"; });
+  }
+  requestAnimationFrame(function () { requestAnimationFrame(grow); });
+  setTimeout(grow, 120);
+
+  function sample() {   // made-up numbers for the page opened on its own
+    var by = [], d = new Date();
+    for (var i = 13; i >= 0; i--) {
+      var z = new Date(d); z.setDate(z.getDate() - i);
+      var key = z.getFullYear() + "-" + ("0" + (z.getMonth() + 1)).slice(-2) + "-" + ("0" + z.getDate()).slice(-2);
+      var a = (i % 7 === 5 ? 0 : 2.2e7 + ((i * 7919) % 11) * 1.4e7), b = (i % 4 === 1 ? 3.1e7 : 4e6 + (i % 3) * 2e6), c = (i % 5) * 1.2e6, e = (i % 3 === 0 ? 2.5e6 : 0);
+      by.push({ day: key, total: a + b + c + e, output: (a + b + c + e) / 280, models: { "claude-opus-5-5": a, "gpt-6.2-sol": b, "claude-sonnet-5-5": c, "claude-haiku-5-5": e } });
+    }
+    return { generated: "示例数据", usage: { days: 14, sources: { claude: true, codex: true },
+      total: { total: 1.21e9, input: 2.1e6, cache_read: 1.17e9, cache_write: 2.9e7, output: 4.3e6, calls: 4810 },
+      by_model: [{ source: "claude", model: "claude-opus-5-5", total: 9.6e8, output: 3.4e6, calls: 3420 }, { source: "codex", model: "gpt-6.2-sol", total: 1.9e8, output: 6.1e5, calls: 910 },
+        { source: "claude", model: "claude-sonnet-5-5", total: 3.9e7, output: 2.2e5, calls: 330 }, { source: "claude", model: "claude-haiku-5-5", total: 1.6e7, output: 9.0e4, calls: 150 }],
+      by_day: by, top_projects: [{ project: "D--Work-shop", total: 5.2e8 }, { project: "D--Work-blog", total: 3.0e8 }, { project: "codex", total: 1.9e8 }, { project: "C--Notes", total: 8.1e7 }] } };
+  }
+})();
+</script>
+<script>setTimeout(function () { document.body.classList.add("ready"); }, 1600);   // animations do not run in a hidden tab: show everything anyway</script>
+</body>
+</html>

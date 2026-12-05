@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 助手 · OpenClaw</title>
+<style>
+:root {
+  --bg: #f3f4f6; --card: #ffffff; --ink: #16181d; --ink2: #5b6170; --ink3: #8b909c; --line: rgba(17, 24, 39, .07);
+  --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 8px 24px rgba(17, 24, 39, .05);
+  --accent: #0067c0; --accent-soft: rgba(0, 103, 192, .09);
+  --ok: #107c41; --ok-soft: rgba(16, 124, 65, .10); --warn: #b25e00; --warn-soft: rgba(214, 120, 0, .12);
+  --info: #3b5bdb; --info-soft: rgba(59, 91, 219, .09); --track: #eceef2;
+  --r: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b; --card: #1e2127; --ink: #eef0f4; --ink2: #a8aebb; --ink3: #7c8291; --line: rgba(255, 255, 255, .07);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    --accent: #4cc2ff; --accent-soft: rgba(76, 194, 255, .12);
+    --ok: #6ccb8f; --ok-soft: rgba(108, 203, 143, .12); --warn: #f5b25a; --warn-soft: rgba(245, 178, 90, .13);
+    --info: #8ea6ff; --info-soft: rgba(142, 166, 255, .12); --track: #2b2f37;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; padding: 28px 16px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* header */
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #1b8fe8, #0059b3); box-shadow: 0 6px 16px rgba(0, 103, 192, .28); flex: none; }
+.mark svg { width: 20px; height: 20px; }
+.brand b { display: block; font-size: 17px; letter-spacing: .2px; }
+.brand span { color: var(--ink3); font-size: 12.5px; }
+.meta { margin-left: auto; text-align: right; color: var(--ink3); font-size: 12.5px; line-height: 1.45; }
+.meta b { color: var(--ink2); font-weight: 600; }
+
+/* hero */
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.hero h1 { margin: 0 0 4px; font: 600 30px/1.2 "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif; letter-spacing: -.3px; }
+.hero p { margin: 0; color: var(--ink2); font-size: 15px; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent); }
+.badge.ok { color: var(--ok); background: var(--ok-soft); }
+.badge.warn { color: var(--warn); background: var(--warn-soft); }
+
+/* grid */
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px;
+  opacity: 0; transform: translateY(8px); animation: rise .5s cubic-bezier(.2, .8, .2, 1) forwards; min-width: 0; }
+.card h2 { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--ink2); display: flex; align-items: center; gap: 8px; letter-spacing: .2px; }
+.card h2 svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.span3 { grid-column: span 3; } .span4 { grid-column: span 4; } .span5 { grid-column: span 5; } .span6 { grid-column: span 6; }
+.span7 { grid-column: span 7; } .span8 { grid-column: span 8; } .span12 { grid-column: span 12; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+/* ring gauges */
+.gauge { display: flex; align-items: center; gap: 16px; }
+.ring { position: relative; width: 84px; height: 84px; flex: none; }
+.ring svg { width: 84px; height: 84px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring .track { stroke: var(--track); }
+.ring .val { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 213.6; stroke-dashoffset: 213.6; transition: stroke-dashoffset 1.1s cubic-bezier(.2, .8, .2, 1) .15s; }
+.ring .val.warn { stroke: var(--warn); } .ring .val.ok { stroke: var(--ok); }
+.ring .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 20px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.ring .num small { font-size: 11px; color: var(--ink3); margin: 3px 0 0 1px; font-weight: 600; }
+.gauge .txt b { display: block; font-size: 15px; margin-bottom: 2px; }
+.gauge .txt span { color: var(--ink3); font-size: 12.5px; display: block; overflow: hidden; text-overflow: ellipsis; }
+
+/* rows and bars */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13.5px; }
+.kv dt { color: var(--ink3); } .kv dd { margin: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.big { font: 600 28px/1.15 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.3px; overflow-wrap: anywhere; }
+.big.name { font-size: 22px; display: flex; align-items: flex-end; gap: 4px; }
+.big.name .ssid { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.big small { font-size: 14px; color: var(--ink3); font-weight: 500; margin: 0 6px 0 2px; }
+.sub { color: var(--ink3); font-size: 12.5px; margin-top: 6px; }
+.bars { display: flex; flex-direction: column; gap: 13px; }
+.bar-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.bar-top span { color: var(--ink3); white-space: nowrap; }
+.bar-top b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width 1s cubic-bezier(.2, .8, .2, 1) .2s; }
+.bar i.warn { background: var(--warn); }
+.signal { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; margin-left: 8px; vertical-align: -1px; }
+.signal i { width: 3px; border-radius: 1px; background: var(--track); }
+.signal i.on { background: var(--accent); }
+
+/* health check */
+.checks { display: flex; flex-direction: column; }
+.check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 12px; padding: 11px 0; border-top: 1px solid var(--line); align-items: start; }
+.check:first-child { border-top: 0; padding-top: 2px; }
+.checks.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+.checks.two .check:nth-child(2) { border-top: 0; padding-top: 2px; }
+@media (max-width: 760px) { .checks.two { grid-template-columns: minmax(0, 1fr); } .checks.two .check:nth-child(2) { border-top: 1px solid var(--line); padding-top: 11px; } }
+.check .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.check .dot svg { width: 12px; height: 12px; }
+.check.ok .dot { background: var(--ok-soft); color: var(--ok); }
+.check.warn .dot { background: var(--warn-soft); color: var(--warn); }
+.check.info .dot { background: var(--info-soft); color: var(--info); }
+.check b { font-weight: 600; font-size: 13.5px; }
+.check p { margin: 2px 0 0; color: var(--ink2); font-size: 12.5px; }
+.check code { font: 12px/1.4 "Cascadia Code", Consolas, monospace; color: var(--ink3); overflow-wrap: anywhere; }
+.pill { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.ok .pill { color: var(--ok); background: var(--ok-soft); }
+.warn .pill { color: var(--warn); background: var(--warn-soft); }
+.info .pill { color: var(--info); background: var(--info-soft); }
+
+/* try saying */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 10px; background: var(--accent-soft); color: var(--ink);
+  font-size: 13px; border: 1px solid transparent; transition: border-color .15s, transform .15s; cursor: default; }
+.chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent); transform: translateY(-1px); }
+.chip em { font-style: normal; font-size: 15px; }
+/* mac skills -> windows */
+.map-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -2px 0 16px; }
+.map-head h2 { margin: 0; }
+.map-head .tally { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.map-head .tally span { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tile { border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px 13px; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, var(--card)), var(--card));
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.tile:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(17, 24, 39, .07); }
+.tile .route { display: flex; align-items: center; gap: 6px 7px; min-width: 0; flex-wrap: wrap; }
+.tile .route .win { flex: none !important; } .tile .route .mac { max-width: 100%; }
+.tile .mac, .tile .win { font: 600 11.5px/1 "Cascadia Code", Consolas, monospace; padding: 5px 8px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tile .mac { color: var(--ink2); background: var(--track); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink3) 70%, transparent); flex: 0 1 auto; }
+.tile .win { color: var(--accent); background: var(--accent-soft); flex: 0 1 auto; }
+.tile .route svg { width: 14px; height: 14px; color: var(--ink3); flex: none; }
+.tile .ti { display: flex; align-items: center; gap: 10px; }
+.tile .ti em { font-style: normal; font-size: 20px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); flex: none; }
+.tile .ti b { font-size: 14px; font-weight: 600; display: block; }
+.tile .ti span { font-size: 12px; color: var(--ink3); }
+.tile p { margin: 0; color: var(--ink2); font-size: 12.5px; line-height: 1.5; flex: 1; }
+.tile .foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tile .live { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); }
+.tile .live.dim { background: var(--track); color: var(--ink3); }
+.tile .live.no { background: var(--warn-soft); color: var(--warn); }
+.tile.missing { background: var(--card); border-style: dashed; }
+.tile.missing .win { color: var(--ink3); background: var(--track); }
+/* unlock bundled skills */
+.unlock-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
+.unlock-top .meter { flex: 1; min-width: 220px; }
+.unlock-top .meter .bar { height: 10px; display: flex; }
+.unlock-top .meter .bar i { width: auto; transition: none; }
+.unlock-top .meter .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink2); }
+.unlock-top .meter .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 6px; background: var(--c); }
+.unlock-top .big { font-size: 30px; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--track); margin-bottom: 14px; flex-wrap: wrap; }
+.tabs button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 9px; font-size: 12.5px; color: var(--ink2); }
+.tabs button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(17, 24, 39, .1); }
+.tabs button em { font-style: normal; color: var(--ink3); margin-left: 4px; }
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sk { display: grid; grid-template-columns: 34px 1fr; gap: 3px 11px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.sk em { grid-row: span 2; font-style: normal; font-size: 18px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--track); }
+.sk .nm { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.sk .nm b { font: 600 13px "Cascadia Code", Consolas, monospace; white-space: nowrap; }
+.sk .nm span { font-size: 12.5px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sk .how { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--ink3); }
+.sk .how i { font-style: normal; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.sk .how i.key { background: var(--warn-soft); color: var(--warn); }
+.sk .how i.mac { background: var(--track); color: var(--ink2); }
+.sk .how i.ok { background: var(--ok-soft); color: var(--ok); }
+.unlock-note { margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 12.5px; color: var(--ink2); display: flex; gap: 10px; align-items: flex-start; }
+.unlock-note svg { width: 16px; height: 16px; color: var(--accent); flex: none; margin-top: 2px; }
+
+/* subagents */
+.limits { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+.limits span { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--track); color: var(--ink2); }
+.limits span b { color: var(--ink); font-weight: 600; }
+.clis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+.cli { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; min-width: 0; }
+.cli i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ink3); }
+.cli i.on { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); } .cli i.half { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.cli b { font-size: 13px; font-weight: 600; } .cli span { font-size: 11.5px; color: var(--ink3); margin-left: auto; white-space: nowrap; }
+.runs { display: flex; flex-direction: column; gap: 6px; }
+.run { display: flex; gap: 10px; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+.run code { font: 11.5px "Cascadia Code", Consolas, monospace; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.run span { color: var(--ink3); white-space: nowrap; }
+.empty-runs { font-size: 12.5px; color: var(--ink3); padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+.sec { font-size: 12px; color: var(--ink3); margin: 14px 0 6px; font-weight: 600; letter-spacing: .2px; }
+@media (max-width: 960px) { .skills { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .skills, .clis { grid-template-columns: 1fr; } }
+.auto { margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: var(--ok-soft); font-size: 12.5px; color: var(--ink2); }
+.auto b { color: var(--ok); margin-right: 8px; }
+footer { margin-top: 26px; text-align: center; color: var(--ink3); font-size: 12px; }
+footer b { color: var(--ink2); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .span3 { grid-column: span 6; } .span4, .span5, .span7, .span8 { grid-column: span 12; } .span6 { grid-column: span 12; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  body { padding-top: 18px; } .span3 { grid-column: span 12; } .meta { display: none; } .hero h1 { font-size: 25px; }
+  .tiles { grid-template-columns: 1fr; } .map-head .tally { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; opacity: 1; transform: none; } .ring .val, .bar i { transition: none; }
+}
+
+body.ready .card, body.ready .win, body.ready .item, body.ready article { opacity: 1 !important; transform: none !important; animation: none !important; }
+body.ready .seg { transform: none !important; transition: none !important; } body.ready .bar i, body.ready .ring .val { transition: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 20 20"><g fill="#fff"><rect x="1" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="1" y="10.8" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="10.8" width="8.2" height="8.2" rx="1.2"/></g></svg>
+    </div>
+    <div class="brand"><b>Windows 助手</b><span>OpenClaw 技能 · windows-kit</span></div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section class="hero">
+    <div><h1 id="hello"></h1><p id="summary"></p></div>
+    <span class="badge" id="badge"><i></i><span></span></span>
+  </section>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>想更新这一页，对龙虾说 <b>“刷新 Windows 面板”</b> · 数据只在你这台电脑上，不会发到任何地方</footer>
+</div>
+
+<script id="kit-data" type="application/json">__WINDOWS_KIT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var raw = document.getElementById("kit-data").textContent.trim();
+  var data;
+  try { data = JSON.parse(raw); } catch (e) { data = null; }
+  if (!data) { data = sample(); }   // the template opened on its own: a sample so the design can be seen
+  var s = data.status || {}, c = data.check || { items: [], warnings: 0 };
+
+  var ICON = {
+    cpu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6 1.5v2M10 1.5v2M6 12.5v2M10 12.5v2M1.5 6h2M1.5 10h2M12.5 6h2M12.5 10h2"/></svg>',
+    mem: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4.5" width="13" height="7" rx="1.5"/><path d="M4.5 4.5v7M7.5 4.5v7M10.5 4.5v7"/></svg>',
+    bat: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4.5" width="11.5" height="7" rx="1.5"/><path d="M14.5 7v2"/></svg>',
+    disk: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><circle cx="11.5" cy="9.5" r=".9" fill="currentColor"/></svg>',
+    net: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.8 6.2a9 9 0 0 1 12.4 0M4 8.6a6 6 0 0 1 8 0M6.2 11a3 3 0 0 1 3.6 0"/><circle cx="8" cy="13.2" r=".8" fill="currentColor"/></svg>',
+    clock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>',
+    apps: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.8" y="1.8" width="5.2" height="5.2" rx="1.2"/><rect x="9" y="1.8" width="5.2" height="5.2" rx="1.2"/><rect x="1.8" y="9" width="5.2" height="5.2" rx="1.2"/><rect x="9" y="9" width="5.2" height="5.2" rx="1.2"/></svg>',
+    heart: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 13.8S2 10.3 2 6.2A3.2 3.2 0 0 1 8 4.6a3.2 3.2 0 0 1 6 1.6c0 4.1-6 7.6-6 7.6z"/></svg>',
+    unlock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 4.9-.6"/></svg>',
+    chat: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 3.5h12v8H6l-3 2.5v-2.5H2z"/></svg>',
+    tick: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>',
+    bang: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2.5v4.2"/><circle cx="6" cy="9.3" r=".4" fill="currentColor"/></svg>',
+    i: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="2.9" r=".4" fill="currentColor"/><path d="M6 5.3v4.2"/></svg>'
+  };
+
+  // the health check, said for people: id -> [name, what ok means, what to do]
+  var CHECK = {
+    utf8: ["中文显示", "系统已经是 UTF-8，中文不会乱码", "系统用的是旧的中文编码（GBK）。这个技能的脚本已经自动处理，别的命令输出中文时仍可能乱码"],
+    node: ["Node.js", "版本够新", "版本偏旧，OpenClaw 会提示安全问题，建议升级到 24.22.1 或更新"],
+    openclaw: ["openclaw 命令", "在终端里能直接用", "终端里找不到 openclaw，装好后重新打开终端"],
+    policy: ["PowerShell 脚本", "可以正常运行脚本", "系统限制了脚本，不过这个技能会临时放行自己的脚本，不用改设置"],
+    longpaths: ["长路径", "已开启，深层文件夹不会出错", "没开启：装依赖时文件夹太深会失败。可以用管理员身份开启"],
+    toast: ["系统通知", "通知已开启，提醒能弹出来", "通知被关掉了，提醒会没声没响。到 设置 → 系统 → 通知 打开"],
+    disk: ["系统盘空间", "空间充足", "系统盘快满了，npm 缓存和日志都在这里"],
+    wsl: ["WSL", "可以不用装：这个技能直接在 Windows 上工作", "可以不用装：这个技能直接在 Windows 上工作"],
+    launcher: ["openclaw 启动器", "命令指向的程序文件都在", "命令指向的文件不见了（比如 dist 被删），龙虾打不开。可以原地重装同一版本修好"],
+    lifecycle: ["安装脚本", "安装时该跑的脚本都跑了", "上次安装跳过了 OpenClaw 自己的安装脚本，有些功能会坏。重装时要加 --allow-scripts=openclaw"],
+    "npm-scripts": ["npm 安装脚本", "npm 会正常执行安装脚本", "新版 npm 默认拦住安装脚本：以后装或更新 OpenClaw 记得加 --allow-scripts=openclaw"],
+    "gateway-task": ["Gateway 计划任务", "开机自启的 Gateway 任务指向当前这份安装", "还没装成开机自启的服务。只聊天不需要；想用电脑操作、浏览器、手机连接，需要先运行 Gateway", "开机自启的 Gateway 任务指向旧的或已删掉的安装，更新时会拒绝迁移。重新注册一次就好"],
+    gateway: ["Gateway", "Gateway 正在运行", "Gateway 没在运行：只聊天没关系，电脑操作和浏览器工具要它"],
+    pwsh: ["PowerShell 7", "装了 PowerShell 7，龙虾的命令更顺", "只有自带的 PowerShell 5.1：命令里的 && 和 || 用不了。可选装 PowerShell 7"],
+    "python-alias": ["Python", "python 能正常用", "python 只会打开微软商店，用到 Python 的技能会出怪错。装上 Python 或关掉这个别名"],
+    "git-longpaths": ["Git 长路径", "Git 能处理很深的文件夹", "Git 还没开长路径，很深的项目可能检出失败。可以一键为你的账户打开"],
+    doctor: ["OpenClaw 自检", "", "OpenClaw 自己的检查发现的问题（英文原文在右边）"]
+  };
+
+  var TRY = [
+    ["🪟", "切到微信，读一下最新消息"], ["✅", "明天 9 点前交报告，加到待办"], ["📝", "把刚才那条笔记再补一句"],
+    ["⏳", "后台跑 npm run build，好了告诉我"], ["📊", "这周 AI 用了多少 token"], ["🔊", "把这段话读出来"],
+    ["🔎", "找一下写着“发票”的文件"], ["🌙", "切到深色模式"], ["🖼️", "把这份 Markdown 打开给我看"],
+    ["📬", "帮我装上 himalaya，用命令行收邮件"], ["🧑‍💻", "让 Claude Code 在后台修 D:\proj 的 bug"], ["🪄", "子代理改用 Sonnet，省点额度"], ["⚙️", "开启自动使用规则"],
+    ["📸", "帮我截个屏"], ["💻", "电脑现在怎么样"], ["🩺", "给龙虾做个全面体检"]
+  ];
+
+  // OpenClaw's bundled skills that only run on a Mac (or need a tool Windows lacks), and what this skill does instead
+  var kit = data.kit || {};
+  function n0(v) { return v == null ? null : v; }
+  function big(n) { n = Number(n) || 0; return n >= 1e8 ? (n / 1e8).toFixed(1) + " 亿" : n >= 1e4 ? Math.round(n / 1e4) + " 万" : String(n); }
+  var MAP = [
+    { mac: "peekaboo", win: "window.ps1", em: "🪟", name: "界面自动化", sub: "看、读、点、写",
+      say: "列出窗口、切换聚焦、截单个窗口、用 UI Automation 读控件，按名字点按钮、往输入框打字、按快捷键。",
+      live: n0(kit.windows) != null ? kit.windows + " 个窗口可操作" : null },
+    { mac: "apple-notes · bear-notes", win: "notes.ps1", em: "📝", name: "笔记", sub: "Markdown 文件",
+      say: "新建、搜索、编辑、追加、导出成好看的网页；删除只进回收站，而且先问你。",
+      live: n0(kit.notes) != null ? kit.notes + " 条笔记" : null },
+    { mac: "apple-reminders · things-mac", win: "todo.ps1", em: "✅", name: "待办清单", sub: "清单 · 今天 · 截止",
+      say: "分清单、看今天和过期的、勾完成；有截止时间的到点弹 Windows 通知，龙虾关着也会响。",
+      live: n0(kit.todo_open) != null ? kit.todo_open + " 件待办" + (kit.todo_today ? " · 今天 " + kit.todo_today : "") : null },
+    { mac: "tmux", win: "jobs.ps1", em: "⏳", name: "后台任务", sub: "长命令不卡对话",
+      say: "后台启动长命令，随时看输出、查状态、等它跑完；停止前先确认，只停自己启动的进程。",
+      live: n0(kit.jobs_running) != null ? (kit.jobs_running ? kit.jobs_running + " 个在跑" : "没有在跑的") : null, dim: !kit.jobs_running },
+    { mac: "model-usage", win: "usage.ps1", em: "📊", name: "AI 用量", sub: "按模型、按天",
+      say: "读本机 Claude Code 和 Codex 的日志，汇总每天、每个模型用了多少 token，还有图表页。",
+      live: kit.usage_7d != null ? "7 天 " + big(kit.usage_7d) + " token" : null },
+    { mac: "sag · sherpa-onnx-tts", win: "speak.ps1", em: "🔊", name: "朗读", sub: "离线中文语音",
+      say: "用 Windows 自带语音朗读，中文自动换中文声音，也能存成 WAV 文件，不联网不装东西。",
+      live: n0(kit.voices) != null ? kit.voices + " 个声音" + (kit.zh_voice ? " · 有中文" : "") : null },
+    { mac: "Spotlight", win: "search.ps1", em: "🔎", name: "全盘搜索", sub: "文件名 + 内容",
+      say: "走 Windows Search 索引，按名字和文件内容一起搜；索引没开就自动退回按文件名找。",
+      live: kit.search != null ? (kit.search ? "索引在线" : "按文件名找") : null, no: kit.search === false },
+    { mac: "控制中心 · defaults", win: "settings.ps1", em: "🎛️", name: "快捷设置", sub: "音量 · 亮度 · 主题",
+      say: "读和设音量、静音、亮度、深浅色，媒体播放键、锁屏、关屏、附近的 Wi-Fi。改之前先预览。",
+      live: kit.volume != null ? "音量 " + kit.volume + "%" + (kit.muted ? " · 静音" : "") + " · " + (kit.theme === "dark" ? "深色" : "浅色") : null },
+    { mac: "canvas", win: "canvas.ps1", em: "🖼️", name: "画布窗口", sub: "HTML / Markdown",
+      say: "用 Edge 应用窗口把网页或 Markdown 排好版单独显示，没有标签栏和地址栏，像个小应用。",
+      live: kit.edge != null ? (kit.edge ? "Edge 就绪" : "用默认浏览器") : null },
+    { mac: "pbcopy · pbpaste", win: "clipboard.ps1", em: "📋", name: "剪贴板", sub: "文字 · 文件 · 图片",
+      say: "读剪贴板里的文字、复制的文件，截图图片能直接存成 PNG；写入只从文件读，不把你的话拼进命令行。",
+      live: null },
+    { mac: "camsnap", win: "—", em: "📷", name: "摄像头拍照", sub: "需要安装", missing: true,
+      say: "Windows 没有不装东西就能拍照的命令。可以用 apps.ps1 打开系统自带的“相机”，由你来按快门。" },
+    { mac: "openai-whisper", win: "—", em: "🎙️", name: "本地语音识别", sub: "需要安装", missing: true,
+      say: "离线识别要装模型。Windows 自带的是 Win+H 语音输入，适合你自己对着输入框说话。" }
+  ];
+
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  function pct(n) { n = Number(n) || 0; return Math.max(0, Math.min(100, n)); }
+
+  // header and greeting
+  var h = new Date().getHours();
+  var hello = h < 5 ? "夜深了" : h < 11 ? "早上好" : h < 13 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+  document.getElementById("hello").textContent = hello + "，这是你的电脑";
+  document.getElementById("meta").innerHTML = "<b>" + esc((s.os && s.os.name) || "Windows") + "</b><br>更新于 " + esc(s.generated || "");
+  var warn = c.warnings || 0;
+  var mem = s.memory || {}, cpu = s.cpu || {};
+  var parts = [];
+  if (pct(mem.used_pct) >= 85) parts.push("内存有点紧");
+  if (pct(cpu.load_pct) >= 85) parts.push("处理器正忙");
+  document.getElementById("summary").textContent =
+    (parts.length ? parts.join("，") + "。" : "运行平稳。") + (warn ? "龙虾体检发现 " + warn + " 项建议处理。" : "龙虾体检全部通过。");
+  var badge = document.getElementById("badge");
+  badge.className = "badge " + (warn ? "warn" : "ok");
+  badge.querySelector("span").textContent = warn ? warn + " 项建议" : "一切正常";
+
+  // cards
+  var html = [], n = 0;
+  function card(cls, icon, title, body) {
+    html.push('<section class="card ' + cls + '" style="animation-delay:' + (n++ * 45) + 'ms"><h2>' + ICON[icon] + esc(title) + "</h2>" + body + "</section>");
+  }
+  function ring(value, label, line, tone) {
+    return '<div class="gauge"><div class="ring"><svg viewBox="0 0 84 84"><circle class="track" cx="42" cy="42" r="34"/>' +
+      '<circle class="val ' + (tone || "") + '" cx="42" cy="42" r="34" data-pct="' + pct(value) + '"/></svg>' +
+      '<div class="num">' + Math.round(pct(value)) + "<small>%</small></div></div>" +
+      '<div class="txt"><b>' + esc(label) + "</b><span>" + esc(line) + "</span></div></div>";
+  }
+  function tone(v, hi) { return pct(v) >= hi ? "warn" : ""; }
+
+  var ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/></svg>';
+  var done = MAP.filter(function (m) { return !m.missing; }).length, miss = MAP.length - done;
+  var tiles = MAP.map(function (m) {
+    var live = m.missing ? '<span class="live no">做不到 · 不硬凑</span>' : m.live ? '<span class="live' + (m.dim ? " dim" : m.no ? " no" : "") + '">' + esc(m.live) + "</span>" : '<span class="live">已补上</span>';
+    return '<div class="tile' + (m.missing ? " missing" : "") + '"><div class="route"><span class="mac" title="Mac 上的 OpenClaw 技能">' + esc(m.mac) + "</span>" + ARROW +
+      '<span class="win">' + esc(m.win) + '</span></div><div class="ti"><em>' + m.em + "</em><div><b>" + esc(m.name) + "</b><span>" + esc(m.sub) + "</span></div></div>" +
+      "<p>" + esc(m.say) + '</p><div class="foot">' + live + "</div></div>";
+  }).join("");
+  html.push('<section class="card span12" style="animation-delay:0ms"><div class="map-head"><h2>' + ICON.apps + "Mac 技能 → Windows 对应</h2>" +
+    '<div class="tally"><span style="color:var(--ok);background:var(--ok-soft)">' + done + ' 项已补上</span><span style="color:var(--ink3);background:var(--track)">' + miss +
+    ' 项要装东西，没硬凑</span></div></div><div class="tiles">' + tiles + "</div></section>");
+  n++;
+
+  // unlock OpenClaw's bundled skills on Windows
+  var dep = data.deps;
+  if (dep && dep.skills) {
+    var ZH = { "1password": "1Password 密码库", "apple-notes": "苹果备忘录", "apple-reminders": "苹果提醒事项", "bear-notes": "Bear 笔记", blogwatcher: "盯博客和 RSS 更新",
+      blucli: "BluOS 音响", camsnap: "网络摄像头抓拍", "coding-agent": "把写代码交给 Codex / Claude Code", eightctl: "Eight Sleep 床垫", gemini: "Gemini 命令行",
+      gifgrep: "搜 GIF 动图", gog: "Google 邮件、日历、云盘", goplaces: "Google 地点搜索", himalaya: "命令行收发邮件", mcporter: "调用 MCP 服务",
+      "model-usage": "AI 用量统计", "nano-pdf": "一句话改 PDF", obsidian: "Obsidian 笔记库", "openai-whisper": "本地语音转文字", "openai-whisper-api": "云端语音转文字",
+      openhue: "飞利浦 Hue 灯", oracle: "把难题交给更强的模型", ordercli: "外卖订单", peekaboo: "Mac 截屏和界面操作", sag: "ElevenLabs 朗读",
+      "sherpa-onnx-tts": "离线语音合成", songsee: "音频频谱图", sonoscli: "Sonos 音响", "spotify-player": "Spotify 播放", summarize: "总结网页、视频、文件",
+      "things-mac": "Things 待办", tmux: "终端会话", trello: "Trello 看板", xurl: "X（推特）API" };
+    var ROUTE = { github: "官方 Windows 版", npm: "npm 包", uv: "PyPI · uv", winget: "winget", go: "源码编译 · 要 Go", download: "技能自带下载" };
+    var cnt = dep.counts || {}, total = cnt.total || 0, ready = cnt.ready || 0;
+    var inst = cnt.installable || 0, keyc = (cnt["needs-key"] || 0) + (cnt["needs-config"] || 0), mac = cnt["mac-only"] || 0;
+    var GROUPS = [["installable", "可以装", inst], ["key", "要密钥或开关", keyc], ["mac-only", "只限 Mac", mac]];
+    var seg = function (v, c) { return '<i style="width:' + (total ? 100 * v / total : 0) + "%;background:" + c + '"></i>'; };
+    var meter = '<div class="meter"><div class="bar">' + seg(ready, "var(--ok)") + seg(inst, "var(--accent)") + seg(keyc, "var(--warn)") + seg(mac, "var(--ink3)") + "</div>" +
+      '<div class="legend"><span style="--c:var(--ok)">已就绪 ' + ready + '</span><span style="--c:var(--accent)">在 Windows 上能装 ' + inst + '</span><span style="--c:var(--warn)">要你给密钥或开开关 ' + keyc +
+      '</span><span style="--c:var(--ink3)">只限 Mac（已有替代）' + mac + "</span></div></div>";
+    var skillRow = function (k) {
+      var tag, how = "";
+      if (k.status === "installable") {
+        var w = (k.windows || [])[0] || {};
+        tag = '<i>' + esc(ROUTE[w.kind] || w.kind) + "</i>";
+        how = (w.version ? esc(w.version) + " · " : "") + (w.mb ? esc(w.mb) + " MB" : "") + ((k.needs && k.needs.env) ? " · 还要密钥" : "");
+      } else if (k.status === "needs-key") { tag = '<i class="key">要密钥</i>'; how = esc(((k.needs || {}).env || []).join("、")); }
+      else if (k.status === "needs-config") { tag = '<i class="key">要打开开关</i>'; how = "见下方子代理"; }
+      else if (k.status === "mac-only") { tag = '<i class="mac">只限 Mac</i>'; how = k.alternative ? "用 " + esc(k.alternative) + " 代替" : "Windows 上没有"; }
+      else { tag = '<i class="mac">' + esc(k.status) + "</i>"; }
+      return '<div class="sk" data-g="' + (k.status === "needs-key" || k.status === "needs-config" ? "key" : k.status) + '"><em>' + (k.emoji || "🧩") + '</em><div class="nm"><b>' + esc(k.skill) +
+        "</b><span>" + esc(ZH[k.skill] || k.description || "") + '</span></div><div class="how">' + tag + "<span>" + how + "</span></div></div>";
+    };
+    var tabs = '<div class="tabs" id="dep-tabs">' + GROUPS.map(function (g, i) { return '<button data-g="' + g[0] + '" class="' + (i ? "" : "on") + '">' + g[1] + "<em>" + g[2] + "</em></button>"; }).join("") + "</div>";
+    var SHIELD = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.8l5 1.9v4c0 3.2-2.2 5.4-5 6.5-2.8-1.1-5-3.3-5-6.5v-4z"/><path d="M5.8 8l1.6 1.6 3-3.2"/></svg>';
+    html.push('<section class="card span12" style="animation-delay:' + (n++ * 45) + 'ms"><div class="map-head"><h2>' + ICON.unlock + "解锁 OpenClaw 自带技能 · Windows 版</h2>" +
+      '<div class="tally"><span style="color:var(--ok);background:var(--ok-soft)">' + ready + " / " + total + ' 已就绪</span></div></div>' +
+      '<div class="unlock-top"><div class="big">' + inst + '<small>个能在 Windows 上装</small></div>' + meter + "</div>" + tabs +
+      '<div class="skills" id="dep-skills">' + dep.skills.map(skillRow).join("") + "</div>" +
+      '<div class="unlock-note">' + SHIELD + "<span>原版安装说明大多只写了 Mac 的 brew。这里换成 Windows 的来源：官方 Windows 版、npm、PyPI、winget，版本和大小都在线核对过。龙虾装之前会先告诉你来源、大小、装到哪（默认 " +
+      esc(dep.tools_dir || "D:\\OpenClawTools") + "，不占 C 盘），你同意了才装。密钥由你自己填，龙虾不碰。</span></div></section>");
+  }
+
+  // subagents and coding workers
+  var ag = data.agents;
+  var agentCard = function () {
+    if (!(ag && ag.ok)) return;
+    var L = ag.subagent_limits || {}, ca = ag.coding_agent || {};
+    var NM = { claude: "Claude Code", codex: "Codex", opencode: "OpenCode", agy: "Antigravity" };
+    var clis = (ca.clis || []).map(function (c) {
+      var st = !c.installed ? ["", "没装"] : c.signed_in === true ? ["on", "已登录"] : c.signed_in === false ? ["half", "没登录"] : ["half", "已安装"];
+      if (c.name === "codex" && c.installed && c.signed_in && !c.worker_home_signed_in) st = ["half", "工作区没登录"];
+      return '<div class="cli"><i class="' + st[0] + '"></i><b>' + esc(NM[c.name] || c.name) + "</b><span>" + st[1] + "</span></div>";
+    }).join("");
+    var runs = (ag.subagent_runs || []), workers = (ag.workers || []);
+    var runHtml = runs.length ? '<div class="runs">' + runs.slice(0, 5).map(function (r) {
+      return '<div class="run"><code title="' + esc(r.key) + '">' + esc(r.key) + "</code><span>" + esc(r.model || "") + " · " + r.minutes_ago + " 分钟前</span></div>"; }).join("") + "</div>" :
+      '<div class="empty-runs">最近 2 小时没有子代理在跑。聊天里让龙虾“分头去做”，它就会开子代理。</div>';
+    var wHtml = workers.length ? '<div class="runs">' + workers.slice(0, 4).map(function (w) {
+      return '<div class="run"><code>' + esc(w.name) + " · " + esc(w.cwd || "") + "</code><span>" + (w.state === "running" ? "在跑" : w.state === "done" ? "完成" : esc(w.state)) + "</span></div>"; }).join("") + "</div>" : "";
+    card("span5", "chat", "子代理与编程助手",
+      '<div class="limits"><span>代理 <b>' + (ag.agents || []).length + '</b></span><span>同时最多 <b>' + esc(L.maxConcurrent) + '</b> 个</span><span>最深 <b>' + esc(L.maxSpawnDepth) +
+      '</b> 层</span><span>子代理模型 <b>' + esc((L.model === "same as the parent" ? "跟主代理一样" : String(L.model).replace(/^anthropic\//, ""))) + "</b></span></div>" +
+      '<div class="bar-top"><b>coding-agent 技能</b><span>' + (ca.ready ? "已就绪" : ca.enabled ? "已打开，缺命令行工具" : "还没打开 · 说“打开 coding-agent”") + "</span></div>" +
+      '<div class="clis">' + clis + "</div>" +
+      '<div class="sec">最近的子代理</div>' + runHtml + (wHtml ? '<div class="sec">后台编程助手</div>' + wHtml : "") +
+      '<div class="sub" style="margin-top:12px">Windows 上的要点：只让一个子代理操作窗口（键盘鼠标只有一套），其他子代理查资料、跑命令；长任务交给 jobs.ps1 在后台跑。</div>');
+    };
+
+  card("span3", "cpu", "处理器", ring(cpu.load_pct, cpu.load_pct >= 85 ? "很忙" : cpu.load_pct >= 50 ? "在干活" : "很清闲",
+    (cpu.cores || "?") + " 核 " + (cpu.threads || "?") + " 线程", tone(cpu.load_pct, 85)));
+  card("span3", "mem", "内存", ring(mem.used_pct, (mem.used_gb || 0) + " / " + (mem.total_gb || 0) + " GB", "已用 " + Math.round(pct(mem.used_pct)) + "%", tone(mem.used_pct, 85)));
+  if (s.battery) {
+    var b = s.battery;
+    card("span3", "bat", "电池", ring(b.percent, b.plugged ? "已接电源" : "使用电池", b.percent <= 20 && !b.plugged ? "电量低，记得充电" : "电量 " + b.percent + "%",
+      b.percent <= 20 && !b.plugged ? "warn" : "ok"));
+  } else {
+    card("span3", "bat", "电源", ring(100, "接着电源", "台式机，没有电池", "ok"));
+  }
+  var sysDisk = (s.disks || [])[0] || {};
+  card("span3", "disk", "系统盘", ring(sysDisk.used_pct, (sysDisk.drive || "C:") + " 剩 " + (sysDisk.free_gb || 0) + " GB", "共 " + (sysDisk.size_gb || 0) + " GB", tone(sysDisk.used_pct, 90)));
+
+  var net = s.network || {};
+  var sig = net.wifi && net.wifi.signal_pct != null ? net.wifi.signal_pct : null;
+  var bars = "";
+  if (sig != null) { bars = '<span class="signal">'; for (var k = 1; k <= 4; k++) bars += '<i class="' + (sig >= k * 25 - 10 ? "on" : "") + '" style="height:' + (k * 25) + '%"></i>'; bars += "</span>"; }
+  card("span5", "net", "网络",
+    '<div class="big name"><span class="ssid" title="' + esc(net.wifi ? net.wifi.ssid : "") + '">' +
+    (net.connected ? (net.wifi ? esc(net.wifi.ssid) : "有线网络") : "没有联网") + "</span>" + bars + "</div>" +
+    '<div class="sub">' + (net.connected ? "已连接" + (sig != null ? " · 信号 " + sig + "%" : "") : "检查一下网线或 Wi-Fi") + "</div>" +
+    '<dl class="kv" style="margin-top:14px"><dt>本机地址</dt><dd>' + esc(net.ipv4 || "—") + "</dd><dt>网卡</dt><dd>" + esc(net.adapter || "—") + "</dd></dl>");
+
+  var up = s.uptime || {};
+  card("span3", "clock", "已运行",
+    '<div class="big">' + (up.days ? up.days + "<small>天</small>" : "") + (up.hours || 0) + "<small>小时</small>" + (up.days ? "" : (up.minutes || 0) + "<small>分</small>") + "</div>" +
+    '<div class="sub">' + (up.days >= 7 ? "好几天没重启了，重启一下会更顺" : "上次开机以来") + "</div>");
+
+  card("span4", "clock", "系统",
+    '<dl class="kv"><dt>版本</dt><dd>' + esc((s.os && s.os.name) || "Windows") + "</dd><dt>内部版本</dt><dd>" + esc((s.os && s.os.build) || "—") +
+    "</dd><dt>处理器</dt><dd>" + esc(cpu.name || "—") + "</dd></dl>");
+
+  var dk = (s.disks || []).map(function (d) {
+    return '<div><div class="bar-top"><b>' + esc(d.drive) + (d.label ? " " + esc(d.label) : "") + "</b><span>剩 " + d.free_gb + " / " + d.size_gb + " GB</span></div>" +
+      '<div class="bar"><i class="' + (d.used_pct >= 90 ? "warn" : "") + '" data-w="' + pct(d.used_pct) + '"></i></div></div>';
+  }).join("");
+  card("span5", "disk", "磁盘", '<div class="bars">' + (dk || '<div class="sub">没有读到磁盘</div>') + "</div>");
+
+  var top = s.top_apps || [], maxMb = top.length ? top[0].memory_mb || 1 : 1;
+  card("span7", "apps", "占内存最多的程序", '<div class="bars">' + top.map(function (a) {
+    return '<div><div class="bar-top"><b>' + esc(a.name) + (a.count > 1 ? ' <span style="color:var(--ink3);font-weight:400">×' + a.count + "</span>" : "") + "</b><span>" +
+      (a.memory_mb >= 1024 ? (a.memory_mb / 1024).toFixed(1) + " GB" : a.memory_mb + " MB") + '</span></div><div class="bar"><i data-w="' + pct(100 * a.memory_mb / maxMb) + '"></i></div></div>';
+  }).join("") + "</div>");
+
+  var rows = (c.items || []).map(function (it) {
+    var t = CHECK[it.id] || [it.id, "", ""], level = it.level || "info";
+    var say = level === "ok" ? t[1] : level === "warn" && t[3] ? t[3] : t[2];
+    var dot = level === "ok" ? ICON.tick : level === "warn" ? ICON.bang : ICON.i;
+    var pill = level === "ok" ? "正常" : level === "warn" ? "建议处理" : "提示";
+    return '<div class="check ' + level + '"><span class="dot">' + dot + "</span><div><b>" + esc(t[0]) + "</b><p>" + esc(say) +
+      (it.detail ? ' <code>' + esc(it.detail) + "</code>" : "") + '</p></div><span class="pill">' + pill + "</span></div>";
+  }).join("");
+  card("span12", "heart", "龙虾体检 · OpenClaw 在 Windows 上的坑", '<div class="checks two">' + rows + "</div>");
+  agentCard();
+
+  card("span7", "chat", "试试对龙虾说", '<div class="chips">' + TRY.map(function (t) {
+    return '<span class="chip"><em>' + t[0] + "</em>" + esc(t[1]) + "</span>";
+  }).join("") + "</div>" + '<div class="auto"><b>' + (kit.auto_use ? "✓ 已开启自动使用规则" : "不用说技能名") + "</b>" +
+    (kit.auto_use ? "工作区 AGENTS.md 里有一条规则，让龙虾遇到 Windows 桌面上的事先用这个技能。说“撤掉自动使用规则”就能去掉。" :
+      "直接说要做的事，龙虾会自己挑这个技能。想更保险，可以说“开启自动使用规则”：它会先给你看要往 AGENTS.md 加的那几行，你同意了才加，随时能撤掉。") + "</div>" +
+    '<div class="sub" style="margin-top:12px">全用 Windows 自带的 PowerShell 和 .NET，不用装任何东西。</div>');
+
+  document.getElementById("grid").innerHTML = html.join("");
+  var tabsEl = document.getElementById("dep-tabs");
+  function showGroup(gname) {
+    Array.prototype.forEach.call(document.querySelectorAll("#dep-skills .sk"), function (el) { el.style.display = el.getAttribute("data-g") === gname ? "" : "none"; });
+    Array.prototype.forEach.call(tabsEl.querySelectorAll("button"), function (b) { b.className = b.getAttribute("data-g") === gname ? "on" : ""; });
+  }
+  if (tabsEl) { tabsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) showGroup(b.getAttribute("data-g")); }); showGroup("installable"); }
+
+  var filled = false;
+  function fill() {   // the rings and bars grow to their values; a timer as well, since frames do not run in a hidden tab
+    if (filled) return;
+    filled = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".ring .val"), function (el) {
+      el.style.strokeDashoffset = String(213.6 * (1 - Number(el.getAttribute("data-pct")) / 100));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".bar i"), function (el) { el.style.width = el.getAttribute("data-w") + "%"; });
+  }
+  requestAnimationFrame(function () { requestAnimationFrame(fill); });
+  setTimeout(fill, 120);
+
+  function sample() {   // the page opened on its own (or for documentation): made-up data, nothing from a real PC
+    var inst = [["1password", "🔐", "winget", "2.43.0", 15.8], ["blogwatcher", "📰", "go", "", null], ["blucli", "🫐", "github", "v0.1.10", 3.4], ["camsnap", "📸", "github", "v0.6.3", 4.6],
+      ["eightctl", "🛌", "github", "v0.2.12", 4.9], ["gemini", "✨", "npm", "0.72.0", 94.3], ["gifgrep", "🧲", "go", "", null], ["gog", "🎮", "github", "v0.48.3", 14.6],
+      ["goplaces", "📍", "github", "v0.5.1", 3.6], ["himalaya", "📧", "github", "v3.0.0", 10], ["mcporter", "📦", "npm", "0.17.2", 16.9], ["nano-pdf", "📄", "uv", "0.2.1", 0.01],
+      ["obsidian", "💎", "winget", "1.15.1", 323.7], ["openai-whisper", "🎤", "uv", "20250625", 0.77], ["openhue", "💡", "github", "0.27", 4.4], ["oracle", "🧿", "npm", "0.24.0", 8.3],
+      ["ordercli", "🛵", "github", "v0.2.4", 3.3], ["sag", "🔊", "github", "v0.4.6", 3.2], ["sherpa-onnx-tts", "🔉", "download", "", null], ["songsee", "🌊", "go", "", null],
+      ["sonoscli", "🔊", "github", "v0.3.6", 4.4], ["spotify-player", "🎵", "github", "v0.13.2", 6.4], ["summarize", "🧾", "npm", "0.27.0", 4.3], ["trello", "📋", "github", "jq-1.8.2", 1], ["xurl", "🐦", "github", "v1.3.4", 5]];
+    var skills = inst.map(function (x) { return { skill: x[0], emoji: x[1], status: "installable", windows: [{ kind: x[2], version: x[3], mb: x[4] }], needs: x[0] === "goplaces" || x[0] === "trello" ? { env: ["API_KEY"] } : {} }; });
+    skills.push({ skill: "openai-whisper-api", emoji: "🌐", status: "needs-key", needs: { env: ["OPENAI_API_KEY"] } }, { skill: "coding-agent", emoji: "🧩", status: "needs-config" });
+    [["apple-notes", "📝", "notes.ps1"], ["apple-reminders", "⏰", "todo.ps1"], ["bear-notes", "🐻", "notes.ps1"], ["things-mac", "✅", "todo.ps1"], ["peekaboo", "👀", "window.ps1"],
+      ["model-usage", "📊", "usage.ps1"], ["tmux", "🧵", "jobs.ps1"]].forEach(function (x) { skills.push({ skill: x[0], emoji: x[1], status: "mac-only", alternative: x[2] }); });
+    var lv = function (id, level, detail) { return { id: id, level: level, detail: detail }; };
+    return {
+      status: { generated: "示例数据", os: { name: "Microsoft Windows 11 家庭中文版", build: "26100" }, uptime: { days: 2, hours: 5, minutes: 12 },
+        cpu: { name: "Example 8-Core Processor", cores: 8, threads: 16, load_pct: 23 }, memory: { total_gb: 16, used_gb: 9.4, used_pct: 58.8 },
+        disks: [{ drive: "C:", label: "", size_gb: 476.3, free_gb: 120.5, used_pct: 74.7 }, { drive: "D:", label: "Data", size_gb: 931.5, free_gb: 402, used_pct: 56.8 }],
+        battery: { percent: 76, plugged: true }, network: { connected: true, adapter: "WLAN", ipv4: "192.168.1.23", wifi: { ssid: "Home-5G", signal_pct: 88 } },
+        top_apps: [{ name: "msedge", count: 18, memory_mb: 2310 }, { name: "Code", count: 9, memory_mb: 1240 }, { name: "node", count: 3, memory_mb: 610 },
+          { name: "WeChat", count: 4, memory_mb: 480 }, { name: "explorer", count: 1, memory_mb: 210 }, { name: "Notepad", count: 1, memory_mb: 95 }] },
+      check: { warnings: 2, items: [lv("utf8", "ok", "System code page 65001"), lv("node", "warn", "Node.js v24.20.0"), lv("openclaw", "ok", "found: openclaw.cmd"),
+        lv("policy", "ok", "Execution policy RemoteSigned"), lv("longpaths", "ok", "LongPathsEnabled = 1"), lv("toast", "ok", "ToastEnabled not set (on)"),
+        lv("disk", "ok", "C: 25.3% free"), lv("launcher", "ok", "openclaw 2026.12.3"), lv("lifecycle", "ok", "install scripts ran"), lv("npm-scripts", "info", "npm 11.21.3"),
+        lv("gateway-task", "warn", "OpenClaw Gateway: Ready, points at another install"), lv("gateway", "info", "Gateway not running"), lv("pwsh", "info", "only Windows PowerShell 5.1"),
+        lv("python-alias", "ok", "python works"), lv("git-longpaths", "info", "git core.longpaths = not set"), lv("wsl", "info", "WSL is available")] },
+      deps: { counts: { ready: 26, total: 60, installable: 25, "needs-key": 1, "needs-config": 1, "mac-only": 7 }, tools_dir: "D:\OpenClawTools", skills: skills },
+      agents: { ok: true, agents: [{ id: "main" }, { id: "researcher" }], subagent_limits: { model: "anthropic/claude-sonnet-5-5", maxConcurrent: 4, maxSpawnDepth: 2 },
+        coding_agent: { enabled: true, ready: true, clis: [{ name: "claude", installed: true, signed_in: true }, { name: "codex", installed: true, signed_in: true, worker_home_signed_in: true },
+          { name: "opencode", installed: false }, { name: "agy", installed: true }] },
+        subagent_runs: [{ key: "agent:main:subagent:3f2a-files", model: "claude-sonnet-5-5", minutes_ago: 2 }, { key: "agent:main:subagent:9c1d-health", model: "claude-sonnet-5-5", minutes_ago: 3 }],
+        workers: [{ name: "claude-worker", cwd: "D:\Work\my-app", state: "running" }] },
+      kit: { windows: 6, notes: 12, todo_open: 5, todo_today: 2, jobs_running: 1, usage_7d: 767488543, auto_use: true, voices: 2, zh_voice: true, search: true, volume: 40, muted: false, theme: "light", edge: true }
+    };
+  }
+})();
+</script>
+<script>setTimeout(function () { document.body.classList.add("ready"); }, 1600);   // animations do not run in a hidden tab: show everything anyway</script>
+</body>
+</html>

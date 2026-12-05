@@ -1,0 +1,21 @@
+# Everything windows-kit generates at run time lives outside this folder (~\.openclaw\windows-kit), but keep stray copies out:
+*.zip
+panel.out.html
+deps-cache.json
+usage-cache.json
+doctor.json
+todo.json
+backups/
+jobs/
+reminders/
+canvas/
+cache/
+*.log
+*.tmp
+
+# editors and OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

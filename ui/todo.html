@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>待办 · OpenClaw</title>
+<style>
+:root {
+  --bg: #f3f4f6; --card: #ffffff; --ink: #16181d; --ink2: #5b6170; --ink3: #8b909c; --line: rgba(17, 24, 39, .07);
+  --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 8px 24px rgba(17, 24, 39, .05);
+  --accent: #0067c0; --accent-soft: rgba(0, 103, 192, .09); --red: #c42b1c; --red-soft: rgba(196, 43, 28, .09); --ok: #107c41; --ok-soft: rgba(16, 124, 65, .10);
+  --gold: #b37800; --gold-soft: rgba(214, 150, 0, .13); --r: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15171b; --card: #1e2127; --ink: #eef0f4; --ink2: #a8aebb; --ink3: #7c8291; --line: rgba(255, 255, 255, .07);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25); --accent: #4cc2ff; --accent-soft: rgba(76, 194, 255, .12);
+    --red: #ff8f80; --red-soft: rgba(255, 143, 128, .12); --ok: #6ccb8f; --ok-soft: rgba(108, 203, 143, .12); --gold: #f5c25a; --gold-soft: rgba(245, 194, 90, .13); }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 28px 16px 48px; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, #1b8fe8, #0059b3); box-shadow: 0 6px 16px rgba(0, 103, 192, .28); flex: none; }
+.mark svg { width: 20px; height: 20px; }
+.brand b { display: block; font-size: 17px; } .brand span { color: var(--ink3); font-size: 12.5px; }
+.meta { margin-left: auto; text-align: right; color: var(--ink3); font-size: 12.5px; }
+.layout { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: start; }
+nav { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 10px; position: sticky; top: 16px; }
+nav button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13.5px; color: var(--ink); }
+nav button:hover { background: var(--bg); }
+nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav button i { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; font-style: normal; }
+nav button i svg { width: 15px; height: 15px; }
+nav button em { margin-left: auto; font-style: normal; color: var(--ink3); font-size: 12px; font-weight: 600; }
+nav hr { border: 0; border-top: 1px solid var(--line); margin: 8px 6px; }
+nav .cap { font-size: 11.5px; color: var(--ink3); padding: 4px 12px 6px; letter-spacing: .3px; }
+.main { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 24px 26px 18px; min-height: 420px; min-width: 0; }
+.main h1 { margin: 0; font: 600 28px/1.2 "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif; letter-spacing: -.3px; display: flex; align-items: center; gap: 12px; }
+.main h1 i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.main h1 i svg { width: 19px; height: 19px; }
+.sum { color: var(--ink3); font-size: 13px; margin: 6px 0 16px; }
+.item { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: start; padding: 11px 4px; border-top: 1px solid var(--line);
+  opacity: 0; transform: translateY(6px); animation: rise .42s cubic-bezier(.2, .8, .2, 1) forwards; }
+.item:first-of-type { border-top: 0; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.box { width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 1.7px solid color-mix(in srgb, var(--ink3) 80%, transparent); display: grid; place-items: center; }
+.item.done .box { background: var(--accent); border-color: var(--accent); }
+.item.done .box::after { content: ""; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.item.over .box { border-color: var(--red); }
+.txt b { font-weight: 500; font-size: 14.5px; display: block; overflow-wrap: anywhere; }
+.item.done .txt b { color: var(--ink3); text-decoration: line-through; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.tg { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--ink2); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tg svg { width: 11px; height: 11px; }
+.tg.over { background: var(--red-soft); color: var(--red); font-weight: 600; }
+.tg.today { background: var(--gold-soft); color: var(--gold); font-weight: 600; }
+.tg.due { background: var(--accent-soft); color: var(--accent); }
+.num { color: var(--ink3); font: 12px "Cascadia Code", Consolas, monospace; padding-top: 3px; }
+.empty { text-align: center; padding: 60px 10px 50px; color: var(--ink3); }
+.empty svg { width: 54px; height: 54px; color: var(--ok); margin-bottom: 8px; }
+.empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; font-weight: 600; }
+details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+summary { cursor: pointer; color: var(--ink3); font-size: 12.5px; padding: 6px 4px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "›"; display: inline-block; margin-right: 8px; transition: transform .2s; }
+details[open] summary::before { transform: rotate(90deg); }
+.say { margin-top: 16px; color: var(--ink3); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.say span { background: var(--accent-soft); color: var(--ink); padding: 6px 11px; border-radius: 9px; }
+footer { margin-top: 22px; text-align: center; color: var(--ink3); font-size: 12px; }
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  nav { position: static; display: flex; overflow-x: auto; gap: 4px; padding: 6px; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
+  nav button { width: auto; white-space: nowrap; flex: none; } nav hr, nav .cap { display: none; }
+  .main { padding: 18px 16px 14px; min-height: 0; } .meta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .item { animation: none; opacity: 1; transform: none; } }
+
+body.ready .card, body.ready .win, body.ready .item, body.ready article { opacity: 1 !important; transform: none !important; animation: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#fff"><rect x="1" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="1" y="10.8" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="10.8" width="8.2" height="8.2" rx="1.2"/></g></svg></div>
+    <div class="brand"><b>待办</b><span>OpenClaw 技能 · windows-kit · 有截止时间的会准时弹通知</span></div>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div class="layout">
+    <nav id="nav"></nav>
+    <section class="main" id="main"></section>
+  </div>
+  <footer>待办存在你这台电脑上 · 想加、改、完成，直接对龙虾说</footer>
+</div>
+<script id="kit-data" type="application/json">__WINDOWS_KIT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var data;
+  try { data = JSON.parse(document.getElementById("kit-data").textContent); } catch (e) { data = null; }
+  if (!data) data = sample();
+  var items = data.items || [];
+  var ICON = {
+    today: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.3l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
+    plan: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>',
+    all: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.6" cy="4" r=".9" fill="currentColor"/><circle cx="2.6" cy="8" r=".9" fill="currentColor"/><circle cx="2.6" cy="12" r=".9" fill="currentColor"/></svg>',
+    done: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg>',
+    list: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/></svg>',
+    bell: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 14h3"/></svg>',
+    clock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2 1.3"/></svg>',
+    party: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M15 24.5l6 6 12-13"/></svg>'
+  };
+  var VIEWS = [
+    { id: "today", name: "今天", icon: "today", tint: "var(--gold)", bg: "var(--gold-soft)", pick: function (x) { return !x.done && (x.today || x.overdue); } },
+    { id: "plan", name: "计划", icon: "plan", tint: "var(--red)", bg: "var(--red-soft)", pick: function (x) { return !x.done && x.due; } },
+    { id: "all", name: "全部", icon: "all", tint: "var(--accent)", bg: "var(--accent-soft)", pick: function (x) { return !x.done; } },
+    { id: "done", name: "已完成", icon: "done", tint: "var(--ok)", bg: "var(--ok-soft)", pick: function (x) { return x.done; } }
+  ];
+  var lists = [];
+  items.forEach(function (x) { if (lists.indexOf(x.list) < 0) lists.push(x.list); });
+  lists.sort(function (a, b) { return a === "Inbox" ? -1 : b === "Inbox" ? 1 : a.localeCompare(b, "zh"); });
+  function listName(l) { return l === "Inbox" ? "收件箱" : l; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  function whenText(x) {
+    if (!x.due) return "";
+    var d = x.due.split(" "), day = d[0], t = d[1] || "";
+    var now = new Date(), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var key = function (o) { var z = new Date(now); z.setDate(z.getDate() + o); return z.getFullYear() + "-" + pad(z.getMonth() + 1) + "-" + pad(z.getDate()); };
+    var label = day === key(0) ? "今天" : day === key(1) ? "明天" : day === key(-1) ? "昨天" : (+day.slice(5, 7)) + "月" + (+day.slice(8, 10)) + "日";
+    return label + (t ? " " + t : "");
+  }
+  var current = "today";
+  if (!items.some(VIEWS[0].pick)) current = "all";
+
+  function count(v) { return items.filter(v.pick).length; }
+  function nav() {
+    var h = VIEWS.map(function (v) {
+      return '<button data-v="' + v.id + '" class="' + (current === v.id ? "on" : "") + '"><i style="color:' + v.tint + ";background:" + v.bg + '">' + ICON[v.icon] + "</i>" + v.name + "<em>" + (count(v) || "") + "</em></button>";
+    }).join("");
+    if (lists.length) {
+      h += '<hr><div class="cap">清单</div>' + lists.map(function (l) {
+        var n = items.filter(function (x) { return x.list === l && !x.done; }).length;
+        return '<button data-v="list:' + esc(l) + '" class="' + (current === "list:" + l ? "on" : "") + '"><i style="color:var(--ink2);background:var(--bg)">' + ICON.list + "</i>" + esc(listName(l)) + "<em>" + (n || "") + "</em></button>";
+      }).join("");
+    }
+    document.getElementById("nav").innerHTML = h;
+  }
+  function row(x, i) {
+    var cls = "item" + (x.done ? " done" : "") + (x.overdue ? " over" : "");
+    var tags = "";
+    if (x.due) tags += '<span class="tg ' + (x.overdue ? "over" : x.today ? "today" : "due") + '">' + ICON.clock + (x.overdue ? "已过期 · " : "") + esc(whenText(x)) + "</span>";
+    if (x.remind && !x.done) tags += '<span class="tg">' + ICON.bell + "会提醒</span>";
+    if (current.indexOf("list:") !== 0) tags += '<span class="tg">' + esc(listName(x.list)) + "</span>";
+    if (x.done && x.done_at) tags += '<span class="tg">完成于 ' + esc(x.done_at.slice(5)) + "</span>";
+    return '<div class="' + cls + '" style="animation-delay:' + Math.min(i, 12) * 35 + 'ms"><span class="box"></span><div class="txt"><b>' + esc(x.text) + "</b>" +
+      (tags ? '<div class="tags">' + tags + "</div>" : "") + '</div><span class="num">#' + x.id + "</span></div>";
+  }
+  function sort(a, b) {
+    var da = a.due || "9999", db = b.due || "9999";
+    return da < db ? -1 : da > db ? 1 : a.id - b.id;
+  }
+  function main() {
+    var v, title, tint, bg, icon, shown, doneHere = [];
+    if (current.indexOf("list:") === 0) {
+      var l = current.slice(5);
+      title = listName(l); icon = "list"; tint = "var(--accent)"; bg = "var(--accent-soft)";
+      shown = items.filter(function (x) { return x.list === l && !x.done; });
+      doneHere = items.filter(function (x) { return x.list === l && x.done; });
+    } else {
+      v = VIEWS.filter(function (z) { return z.id === current; })[0];
+      title = v.name; icon = v.icon; tint = v.tint; bg = v.bg;
+      shown = items.filter(v.pick);
+    }
+    shown.sort(sort);
+    var over = shown.filter(function (x) { return x.overdue; }).length;
+    var sum = current === "done" ? "做完了 " + shown.length + " 件，干得漂亮" : shown.length ? shown.length + " 件要做" + (over ? "，其中 " + over + " 件已过期" : "") : "";
+    var body = shown.length ? shown.map(row).join("") :
+      '<div class="empty">' + ICON.party + "<b>" + (current === "today" ? "今天没有要做的事" : "这里空空的") + "</b>想加一件，就对龙虾说“提醒我明天 9 点交报告”</div>";
+    if (doneHere.length) body += "<details><summary>已完成 " + doneHere.length + " 件</summary>" + doneHere.map(row).join("") + "</details>";
+    document.getElementById("main").innerHTML = '<h1><i style="color:' + tint + ";background:" + bg + '">' + ICON[icon] + "</i>" + esc(title) + "</h1>" +
+      '<div class="sum">' + (sum || "&nbsp;") + "</div>" + body +
+      '<div class="say">试试说：<span>加一条待办：周五前交报告</span><span>把 #' + ((shown[0] || items[0] || { id: 1 }).id) + ' 标成完成</span><span>今天还有什么没做</span></div>';
+  }
+  document.getElementById("nav").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    current = b.getAttribute("data-v"); nav(); main();
+  });
+  document.getElementById("meta").textContent = "更新于 " + (data.generated || "");
+  nav(); main();
+
+  function sample() {
+    var d = new Date(), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var day = function (o) { var z = new Date(d); z.setDate(z.getDate() + o); return z.getFullYear() + "-" + pad(z.getMonth() + 1) + "-" + pad(z.getDate()); };
+    return { generated: "示例数据", items: [
+      { id: 1, text: "交季度报告", list: "工作", due: day(0) + " 17:00", today: true, remind: true },
+      { id: 2, text: "回复王老师的邮件", list: "工作", due: day(-1), overdue: true },
+      { id: 3, text: "买牛奶和鸡蛋", list: "Inbox", due: day(0), today: true },
+      { id: 4, text: "预约体检", list: "生活", due: day(3) + " 09:30", remind: true },
+      { id: 5, text: "读完《置身事内》第三章", list: "生活" },
+      { id: 6, text: "给猫买猫砂", list: "Inbox", done: true, done_at: day(0) + " 10:12" }] };
+  }
+})();
+</script>
+<script>setTimeout(function () { document.body.classList.add("ready"); }, 1600);   // animations do not run in a hidden tab: show everything anyway</script>
+</body>
+</html>

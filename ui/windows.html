@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>窗口总览 · OpenClaw</title>
+<style>
+:root {
+  --bg: #f3f4f6; --card: #ffffff; --ink: #16181d; --ink2: #5b6170; --ink3: #8b909c; --line: rgba(17, 24, 39, .07);
+  --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 8px 24px rgba(17, 24, 39, .05);
+  --accent: #0067c0; --accent-soft: rgba(0, 103, 192, .09); --ok: #107c41; --ok-soft: rgba(16, 124, 65, .10); --shot: #e9ebef; --r: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15171b; --card: #1e2127; --ink: #eef0f4; --ink2: #a8aebb; --ink3: #7c8291; --line: rgba(255, 255, 255, .07);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25); --accent: #4cc2ff; --accent-soft: rgba(76, 194, 255, .12);
+    --ok: #6ccb8f; --ok-soft: rgba(108, 203, 143, .12); --shot: #262a31; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 28px 16px 48px; }
+.wrap { max-width: 1160px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, #1b8fe8, #0059b3); box-shadow: 0 6px 16px rgba(0, 103, 192, .28); flex: none; }
+.mark svg { width: 20px; height: 20px; }
+.brand b { display: block; font-size: 17px; } .brand span { color: var(--ink3); font-size: 12.5px; }
+.meta { margin-left: auto; text-align: right; color: var(--ink3); font-size: 12.5px; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.hero h1 { margin: 0 0 4px; font: 600 30px/1.2 "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif; letter-spacing: -.3px; }
+.hero p { margin: 0; color: var(--ink2); font-size: 15px; }
+.count { font: 600 13px "Segoe UI"; color: var(--accent); background: var(--accent-soft); padding: 8px 14px; border-radius: 999px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.win { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  opacity: 0; transform: translateY(8px); animation: rise .5s cubic-bezier(.2, .8, .2, 1) forwards; transition: box-shadow .2s, transform .2s; min-width: 0; }
+.win:hover { box-shadow: 0 2px 4px rgba(17, 24, 39, .05), 0 16px 36px rgba(17, 24, 39, .10); transform: translateY(-2px); }
+.win.front { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.shot { aspect-ratio: 16 / 10; background: var(--shot); display: grid; place-items: center; overflow: hidden; position: relative; }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.shot .none { color: var(--ink3); font-size: 12.5px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.shot .none svg { width: 26px; height: 26px; opacity: .7; }
+.tag { position: absolute; top: 10px; left: 10px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; backdrop-filter: blur(8px); }
+.tag.front { background: var(--accent); color: #fff; } .tag.min { background: rgba(0, 0, 0, .55); color: #fff; }
+.info { padding: 13px 15px 14px; display: flex; gap: 11px; align-items: flex-start; }
+.av { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; flex: none; text-transform: uppercase; }
+.info .t { min-width: 0; flex: 1; }
+.info b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; font-size: 13.5px; line-height: 1.4; }
+.info span { color: var(--ink3); font-size: 12px; display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info .av { color: #fff; display: grid; margin-top: 0; font-size: 14px; overflow: visible; }
+.say { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; }
+.say h2 { margin: 0 0 12px; font-size: 13px; color: var(--ink2); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 13px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.step { border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+.step b { display: block; font-size: 13px; margin-bottom: 2px; } .step span { color: var(--ink3); font-size: 12px; }
+.step code { font: 11.5px "Cascadia Code", Consolas, monospace; color: var(--accent); }
+footer { margin-top: 22px; text-align: center; color: var(--ink3); font-size: 12px; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { body { padding-top: 18px; } .meta { display: none; } .hero h1 { font-size: 25px; } .grid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .win { animation: none; opacity: 1; transform: none; } }
+
+body.ready .card, body.ready .win, body.ready .item, body.ready article { opacity: 1 !important; transform: none !important; animation: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#fff"><rect x="1" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="1" width="8.2" height="8.2" rx="1.2"/><rect x="1" y="10.8" width="8.2" height="8.2" rx="1.2"/><rect x="10.8" y="10.8" width="8.2" height="8.2" rx="1.2"/></g></svg></div>
+    <div class="brand"><b>窗口总览</b><span>OpenClaw 技能 · windows-kit · 界面自动化</span></div>
+    <div class="meta" id="meta"></div>
+  </header>
+  <section class="hero">
+    <div><h1>龙虾看得见你的窗口</h1><p>每个窗口都能切过去、单独截图、读出里面的文字，按名字点按钮、往输入框里打字。</p></div>
+    <span class="count" id="count"></span>
+  </section>
+  <main class="grid" id="grid"></main>
+  <section class="say">
+    <h2>试试对龙虾说</h2>
+    <div class="chips" id="chips"></div>
+    <div class="steps">
+      <div class="step"><b>看</b><span>列出窗口、截单个窗口</span><br><code>-List · -Shot</code></div>
+      <div class="step"><b>读</b><span>窗口里的控件和文字</span><br><code>-Controls · -Read</code></div>
+      <div class="step"><b>点</b><span>按名字点按钮、菜单、链接</span><br><code>-Click · -ClickAt</code></div>
+      <div class="step"><b>写</b><span>往输入框打字、按快捷键</span><br><code>-Type · -Keys</code></div>
+    </div>
+  </section>
+  <footer>缩略图只存在这一页里，不会发到任何地方 · 想更新，对龙虾说 <b>“刷新窗口总览”</b></footer>
+</div>
+<script id="kit-data" type="application/json">__WINDOWS_KIT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var data;
+  try { data = JSON.parse(document.getElementById("kit-data").textContent); } catch (e) { data = null; }
+  if (!data) data = sample();
+  function sample() {   // made-up windows with drawn pictures, for the page opened on its own
+    function svg(body, bar) {
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 325"><rect width="520" height="325" fill="#f7f8fa"/>' +
+        '<rect width="520" height="30" fill="' + bar + '"/><circle cx="478" cy="15" r="4" fill="#fff" opacity=".7"/><circle cx="494" cy="15" r="4" fill="#fff" opacity=".7"/><circle cx="510" cy="15" r="4" fill="#fff" opacity=".7"/>' + body + "</svg>");
+    }
+    var lines = ""; for (var i = 0; i < 9; i++) lines += '<rect x="120" y="' + (70 + i * 24) + '" width="' + (280 - (i % 3) * 40) + '" height="9" rx="4" fill="#d5d9e0"/>';
+    var doc = svg('<rect x="0" y="30" width="520" height="22" fill="#e8ecf3"/><rect x="95" y="58" width="330" height="267" fill="#fff"/><rect x="120" y="72" width="160" height="14" rx="4" fill="#2b579a" opacity=".85"/>' + lines, "#2b579a");
+    var bubbles = '<rect x="0" y="30" width="150" height="295" fill="#2e2e2e"/>';
+    for (var k = 0; k < 6; k++) bubbles += '<circle cx="24" cy="' + (60 + k * 42) + '" r="12" fill="#5b5b5b"/><rect x="44" y="' + (52 + k * 42) + '" width="80" height="8" rx="4" fill="#6a6a6a"/>';
+    bubbles += '<rect x="170" y="70" width="170" height="30" rx="8" fill="#fff"/><rect x="300" y="120" width="190" height="30" rx="8" fill="#95ec69"/><rect x="170" y="170" width="140" height="30" rx="8" fill="#fff"/><rect x="330" y="220" width="160" height="30" rx="8" fill="#95ec69"/><rect x="150" y="285" width="370" height="40" fill="#fff"/>';
+    var chat = svg(bubbles, "#2e2e2e");
+    var files = '<rect x="0" y="30" width="520" height="34" fill="#fff"/><rect x="0" y="64" width="120" height="261" fill="#eef1f5"/>';
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) files += '<rect x="' + (140 + c * 74) + '" y="' + (82 + r * 78) + '" width="44" height="36" rx="5" fill="' + ["#f4c542", "#4f8ef7", "#e85d4f", "#3fb37f", "#f4c542"][(r + c) % 5] + '"/><rect x="' + (136 + c * 74) + '" y="' + (124 + r * 78) + '" width="52" height="7" rx="3" fill="#c9ced6"/>';
+    var explorer = svg(files, "#5a6b85");
+    return { generated: "示例数据", windows: [
+      { title: "季度报告.docx - Word", app: "WINWORD", width: 1600, height: 1000, focused: true, thumb: doc },
+      { title: "微信", app: "Weixin", width: 980, height: 720, thumb: chat },
+      { title: "下载 - 文件资源管理器", app: "explorer", width: 1200, height: 760, thumb: explorer },
+      { title: "计算器", app: "CalculatorApp", width: 320, height: 520, minimized: true }] };
+  }
+  var wins = data.windows || [];
+  var NAMES = { msedge: "Edge", chrome: "Chrome", explorer: "文件资源管理器", Notepad: "记事本", notepad: "记事本", WINWORD: "Word", EXCEL: "Excel", POWERPNT: "PowerPoint",
+    Code: "VS Code", WeChat: "微信", Weixin: "微信", QQ: "QQ", claude: "Claude", CalculatorApp: "计算器", ApplicationFrameHost: "应用", WindowsTerminal: "终端", powershell: "PowerShell" };
+  var COLORS = ["#0067c0", "#107c41", "#c239b3", "#ca5010", "#4f6bed", "#038387", "#8764b8", "#d13438"];
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  function color(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
+  var NOPIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>';
+  document.getElementById("meta").textContent = "更新于 " + (data.generated || "");
+  document.getElementById("count").textContent = wins.length + " 个窗口";
+  document.getElementById("grid").innerHTML = wins.map(function (w, i) {
+    var app = NAMES[w.app] || w.app || "?";
+    var tag = w.focused ? '<span class="tag front">最前面</span>' : w.minimized ? '<span class="tag min">已最小化</span>' : "";
+    var pic = w.thumb ? '<img alt="" src="' + w.thumb + '">' : '<div class="none">' + NOPIC + (w.minimized ? "最小化了，看不到画面" : "这个窗口不让截图") + "</div>";
+    return '<article class="win' + (w.focused ? " front" : "") + '" style="animation-delay:' + i * 50 + 'ms"><div class="shot">' + pic + tag + "</div>" +
+      '<div class="info"><span class="av" style="background:' + color(app) + '">' + esc(app.charAt(0)) + '</span><div class="t"><b title="' + esc(w.title) + '">' + esc(w.title) +
+      "</b><span>" + esc(app) + " · " + (w.width || 0) + "×" + (w.height || 0) + (w.maximized ? " · 最大化" : "") + "</span></div></div></article>";
+  }).join("");
+  var first = wins.length ? (NAMES[wins[Math.min(1, wins.length - 1)].app] || wins[Math.min(1, wins.length - 1)].app) : "记事本";
+  var TRY = ["切到" + first, "把" + first + "的窗口截个图", "读一下这个窗口里写了什么", "点一下“确定”", "在搜索框里输入 天气", "按一下 Ctrl+S 保存", "把窗口放到左半边"];
+  document.getElementById("chips").innerHTML = TRY.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("");
+})();
+</script>
+<script>setTimeout(function () { document.body.classList.add("ready"); }, 1600);   // animations do not run in a hidden tab: show everything anyway</script>
+</body>
+</html>
